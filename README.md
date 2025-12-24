@@ -1,36 +1,141 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 토스 채용 신규 지원서 작성 애플리케이션
 
-## Getting Started
+지원자가 지원서를 작성하면서 입력 내용이 미리보기에 단계적으로 반영되는 지원서 작성 애플리케이션입니다.
 
-First, run the development server:
+## 📌 프로젝트 실행 방법
 
 ```bash
-npm run dev
-# or
+# 패키지 설치
+yarn install
+
+# 개발 서버 실행
 yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+실행 후 브라우저에서
+http://localhost:3000 에 접속하면 확인할 수 있습니다.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📁 폴더 구조 설명
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+├─ app/
+│  └─ page.tsx
+│
+├─ entities/                 # 도메인 모델 및 API 레이어
+│  ├─ job-catalog/           # 지원 포지션 도메인
+│  │  ├─ api/                # 포지션 관련 API 호출 로직
+│  │  │  └─ jobCatalogApi.ts
+│  │  ├─ model/              # 포지션 타입 정의
+│  │  │  ├─ mockData.ts      # 목업 데이터(하드 코딩)
+│  │  │  └─ types.ts
+│  │
+│  └─ resume/                # 지원서 도메인
+│     └─ api/                # 지원서 제출 API
+│        └─ submitResume.ts
+│
+├─ features/                 # 기능 단위 UI / 비즈니스 로직
+│  ├─ edit-resume/           # (우측) 지원서 입력 기능
+│  │  └─ ui/                 # 입력 폼, 포지션 트리, 경험 입력 UI
+│  │  │  ├─ BasicInfoForm.tsx
+│  │  │  ├─ ExperienceForm.tsx
+│  │  │  ├─ PositionTree.tsx
+│  │  │  ├─ PositionTreeItem.tsx
+│  │  │  └─ ResumeForm.tsx
+│  │
+│  ├─ preview-resume/        # (좌측) 지원서 미리보기 기능
+│  │  ├─ ui/                 # 미리보기 카드 및 섹션 UI
+│  │  │  └─ ResumeForm.tsx
+│
+├─ widgets/                  # 페이지를 구성하는 큰 UI 블록
+│  ├─ header/                # 상단 헤더 (제출 버튼, 다이얼로그 트리거)
+│  │  ├─ ui/
+│  │  │  └─ ResumeHeader.tsx
+│
+├─ shared/                   # 전역 공통 영역
+│  ├─ store/                 # Zustand 전역 상태 관리
+│  │  └─ resumeStore.ts
+│  ├─ ui/                    # 공통 UI 컴포넌트
+│  │  ├─ ConfirmDialog.tsx   # 다이얼로그
+│  │  ├─ Divider.tsx         # 구분선
+│  │  └─ Toast.tsx           # 토스트
+```
 
-## Learn More
+Feature-Sliced Design(FSD)을 참고하여
+도메인, 기능, UI 레이어를 분리
 
-To learn more about Next.js, take a look at the following resources:
+기능 확장 및 유지보수성을 고려한 구조 설계
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+별도의 pages 폴더 없음
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## ✨ 구현한 주요 기능
 
-## Deploy on Vercel
+### 1. 자기소개 입력
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- 간단한 자기소개 입력
+- 최대 300자 제한 및 글자 수 표시
+- 최대 글자 수 이상을 입력해도 입력이 가능
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 2. 지원 포지션 선택
+
+- 계층형 포지션 트리 UI
+- 최하위 포지션만 선택 가능
+- 선택 경로 강조 표시
+
+### 3. 직무 관련 경험 관리
+
+- 경험 추가/삭제 기능
+- 최소 1개, 최대 3개 제한
+- 단일 경험 편집
+
+### 4. 미리보기 기능
+
+- 좌측에서 지원서 미리보기 제공
+- 기본정보/직무 관련 경험 카드 형태로 구성, 입력 후 2초 뒤 미리보기에 반영
+- 미리보기에서 섹션 선택 시, 해당 섹션에 해당하는 입력 폼만 우측에 표시(기본정보/직무 관련 경험 2가지)
+
+### 5. 지원서 제출
+
+- 제출 전 필수 입력값 검증(포지션 선택 여부, 자기소개 입력 여부 및 글자 수, 직무 관련 경험 최소 1개 이상 작성 여부)
+- 필수 입력값 미입력 상태에서 버튼 클릭 시 Toast를 통한 즉각적 피드백
+- 제출 시 Confirm Dialog로 재확인
+- 제출 완료 후 토스트 안내 제공, 입력 상태 초기화
+
+## 🛠 사용 기술
+
+- **Next.js (App Router)** + **Typescript**
+- **React 19**
+- **Tailwind CSS**
+- **Zustand** – 입력 영역과 미리보기 영역 간 상태를 전역으로 관리하여 컴포넌트 간 상태 공유를 단순화하고, 필요한 상태만 구독하도록 설계해 불필요한 리렌더링을 최소화
+
+## 구현 상세
+
+### 성능 최적화
+
+- **입력 디바운스 처리**  
+  자기소개 및 직무 관련 경험 입력 시, 입력 즉시 전역 상태를 업데이트하지 않고  
+  입력 종료 후 2초 뒤에만 미리보기에 반영되도록 debounce를 적용하여  
+  불필요한 상태 업데이트와 렌더링을 최소화
+- **전역 상태 구독 범위 최소화**  
+  Zustand의 selector를 활용해 컴포넌트가 필요한 상태만 구독하도록 구성하여  
+  전역 상태 변경 시 영향 범위를 최소화하고 렌더링 성능을 개선
+
+- **상태 역할 분리로 렌더링 영향 최소화**  
+  입력 중인 draft 상태와 실제 미리보기에 반영되는 상태를 분리하여 관리함으로써  
+  입력 과정에서 발생하는 잦은 상태 변경이 전체 UI에 영향을 주지 않도록 설계
+
+- **런타임 스타일 계산 최소화**  
+  Tailwind CSS 유틸리티 클래스 방식을 사용해  
+  CSS-in-JS 대비 런타임 스타일 계산 비용을 제거하고 렌더링 성능을 개선
+
+### UX 개선 사항
+
+- **즉각적인 피드백** - 제출하기시 필수 요소 미제출, Toast 알림 추가
+- **클릭 가능 표시** - 버튼 className에 `cursor-pointer`를 추가해 인터랙션 가능함을 명확히 표시
+
+## 아쉬운 점
+
+- **React-Query 미사용** - 사용했다면 staleTime: Infinity 설정으로 불필요한 재요청 방지, 에러/로딩 상태 분리로 코드 복잡도 간소화(서버/클라이언트 상태 분리) 등의 내용을 넣었을 것 같습니다.
+- **Commit Log 초반부터 미적용** - 초반부터 Git Commit Log를 작성 안하고 프로젝트를 다 완성시킨 다음에 log를 작성해 잘못됨을 느꼈습니다.
+- 시간 부족으로 코드를 크게 보고 debounced를 Hook으로 만들지 못한 점 등이 아쉽습니다.
+- useMemo, React.memo 등을 적용 못시킨 점?(적용 시킬 정도로 복잡 하지 않기도 한 것 같은 개인적 생각도 있습니다.)
